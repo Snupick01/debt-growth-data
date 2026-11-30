@@ -1,4 +1,4 @@
-# 📊 Public Debt and Economic Growth (2000–2024)
+# Public Debt and Economic Growth, 2000–2024
 
 [![tests](https://github.com/Snupick01/debt-growth-data/actions/workflows/tests.yml/badge.svg)](https://github.com/Snupick01/debt-growth-data/actions/workflows/tests.yml)
 
@@ -12,7 +12,8 @@ A reproducible analysis of 30 countries over 25 years, built from public IMF and
 - **Comparing each country with itself over time** (country and year fixed effects), the link disappears for advanced economies but becomes clearer for emerging ones: about **−0.65 pp per +10 pp** of debt.
 - **It's an association, not proof of cause:** last year's debt doesn't predict this year's growth, and slow growth can itself push debt up.
 
-![Estimated effect of debt on growth](figures/debt_effect.png)
+![Debt coefficient by model and country group](figures/debt_effect.png)
+*Figure 1. Change in real GDP growth associated with a 10 pp higher debt-to-GDP ratio, by model and country group, with 95% confidence intervals.*
 
 ## The data
 
@@ -25,8 +26,8 @@ A reproducible analysis of 30 countries over 25 years, built from public IMF and
 
 The final dataset is in [`data/processed/panel.csv`](data/processed/panel.csv), and every gap is listed in [`missing_values.csv`](data/processed/missing_values.csv).
 
-![Public debt by country group](figures/debt_by_group.png)
-![Real GDP growth by country group](figures/growth_by_group.png)
+![Debt and growth by country group, 2000–2024](figures/trends.png)
+*Figure 2. Group averages of public debt and real GDP growth, 2000–2024.*
 
 ## Method
 
@@ -42,7 +43,8 @@ The final dataset is in [`data/processed/panel.csv`](data/processed/panel.csv), 
 
 \* p < 0.10, \*\* p < 0.05, \*\*\* p < 0.01. Fixed-effects row: "All" from the model with country and year effects; "Advanced" and "Emerging" from the same model with the debt × emerging interaction (emerging = debt coefficient + interaction). Full tables: [`results/regressions.md`](results/regressions.md).
 
-![Debt vs growth scatter](figures/debt_vs_growth.png)
+![Debt and growth, all country-years](figures/debt_vs_growth.png)
+*Figure 3. Public debt and real GDP growth for every country-year, with a simple fitted line per group.*
 
 ## Limitations
 

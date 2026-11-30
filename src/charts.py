@@ -1,7 +1,7 @@
-"""Step 4: charts for the README (figures/*.png).
+"""Step 4: figures for the README (figures/*.png).
 
-Colours: advanced economies blue, emerging economies orange (validated for colour-blind
-readers); every chart also has a legend and direct labels, and the numbers are in results/.
+Plain report style: muted colours, thin lines, advanced economies solid and emerging
+economies dashed (so the groups differ without colour too), a source note on every figure.
 """
 from __future__ import annotations
 
@@ -17,123 +17,125 @@ from src.analysis import PANEL, run
 
 ROOT = Path(__file__).resolve().parent.parent
 FIGURES = ROOT / "figures"
-COLORS = {"Advanced": "#257de0", "Emerging": "#f47230"}
-MARKERS = {"Advanced": "o", "Emerging": "^"}
-TEXT, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-SOURCE = "Source: IMF World Economic Outlook (Oct 2026), World Bank WDI. 15 advanced and 15 emerging economies."
+GROUPS = ["Advanced", "Emerging"]
+COLORS = {"Advanced": "#3a6ea5", "Emerging": "#d4843e"}
+LINES = {"Advanced": "-", "Emerging": "--"}
+LABELS = {"Advanced": "Advanced economies (15)", "Emerging": "Emerging economies (15)"}
+INK, MUTED, RULE, SHADE = "#222222", "#6b6b6b", "#dcdcdc", "#f0f0f0"
+SOURCES = "Sources: IMF World Economic Outlook (October 2026); World Bank World Development Indicators; author's calculations."
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 11, "text.color": TEXT, "axes.labelcolor": MUTED,
-    "axes.edgecolor": GRID, "xtick.color": MUTED, "ytick.color": MUTED, "axes.titlesize": 14,
-    "axes.titleweight": "bold", "axes.titlelocation": "left", "figure.facecolor": "white",
+    "font.family": "Inter", "font.size": 9.5, "text.color": INK, "axes.labelcolor": INK,
+    "axes.edgecolor": MUTED, "axes.linewidth": 0.8, "xtick.color": INK, "ytick.color": INK,
+    "xtick.labelsize": 9, "ytick.labelsize": 9, "axes.titlesize": 10.5, "axes.titleweight": "semibold",
+    "axes.titlelocation": "left", "axes.titlepad": 8, "legend.fontsize": 9, "figure.facecolor": "white",
+    "savefig.facecolor": "white",
 })
 
 
-def style(ax, ylabel):
-    ax.grid(axis="y", color=GRID, linewidth=0.8)
-    ax.set_axisbelow(True)
-    for side in ("top", "right", "left"):
+def clean(ax, grid_axis="y"):
+    for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    ax.tick_params(length=0)
-    ax.set_ylabel(ylabel)
+    ax.grid(axis=grid_axis, color=RULE, linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.tick_params(length=3, width=0.6, color=MUTED)
 
 
-def finish(fig, ax, name, subtitle):
-    ax.text(0, 1.02, subtitle, transform=ax.transAxes, color=MUTED, fontsize=10.5, va="bottom")
-    fig.text(0.01, 0.01, SOURCE, color=MUTED, fontsize=8.5)
-    fig.tight_layout(rect=(0, 0.04, 1, 0.97))
-    fig.savefig(FIGURES / name, dpi=160)
+def note(fig, text):
+    fig.text(0.01, 0.015, text, color=MUTED, fontsize=7.5, ha="left", va="bottom", wrap=True)
+
+
+def trends(df):
+    """Figure 1: group averages of debt and growth, side by side."""
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
+    panels = [("debt", "A. General government gross debt (% of GDP)", df.dropna(subset=["debt"])),
+              ("gdp_growth", "B. Real GDP growth (%)", df)]
+    for ax, (col, title, data) in zip(axes, panels):
+        means = data.groupby(["year", "group"])[col].mean().unstack()
+        for year in (2009, 2020):
+            ax.axvspan(year - 0.5, year + 0.5, color=SHADE, zorder=0, linewidth=0)
+        for g in GROUPS:
+            ax.plot(means.index, means[g], LINES[g], color=COLORS[g], linewidth=1.8, label=LABELS[g])
+        if col == "gdp_growth":
+            ax.axhline(0, color=MUTED, linewidth=0.8)
+        ax.set_title(title)
+        ax.set_xlim(1999.5, 2024.5)
+        ax.set_xticks(range(2000, 2025, 4))
+        clean(ax)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.0))
+    note(fig, "Group averages. Shaded: global financial crisis (2009) and COVID-19 (2020). The 2000 debt average for advanced "
+              "economies excludes the United States (no IMF figure).\n" + SOURCES)
+    fig.tight_layout(rect=(0, 0.08, 1, 0.93))
+    fig.savefig(FIGURES / "trends.png", dpi=200)
     plt.close(fig)
 
 
-def trend(df, column, name, title, subtitle, ylabel, zero_line=False, legend_loc="upper left"):
-    means = df.groupby(["year", "group"])[column].mean().unstack()
-    fig, ax = plt.subplots(figsize=(9, 5))
-    for group in ["Advanced", "Emerging"]:
-        ax.plot(means.index, means[group], color=COLORS[group], linewidth=2, marker=MARKERS[group], markersize=5, label=group)
-        ax.annotate(f"{group}  {means[group].iloc[-1]:.1f}", (means.index[-1], means[group].iloc[-1]),
-                    xytext=(8, 0), textcoords="offset points", va="center", color=TEXT, fontsize=10)
-    if zero_line:
-        ax.axhline(0, color=MUTED, linewidth=1)
-    for year, label in [(2009, "Financial crisis"), (2020, "COVID-19")]:
-        ax.axvspan(year - 0.5, year + 0.5, color="#f2f2f2", zorder=0)
-        ax.text(year, ax.get_ylim()[1], label, ha="center", va="top", color=MUTED, fontsize=9)
-    style(ax, ylabel)
-    ax.set_xlim(means.index.min() - 0.5, means.index.max() + 4)
-    ax.set_title(title, pad=26)
-    if legend_loc == "upper left":
-        ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0, 0.93))
-    else:
-        ax.legend(frameon=False, loc=legend_loc)
-    finish(fig, ax, name, subtitle)
-
-
 def scatter(df):
-    fig, ax = plt.subplots(figsize=(9, 5.5))
-    slopes = {}
-    for group in ["Advanced", "Emerging"]:
-        part = df[df.group == group]
-        ax.scatter(part.debt, part.gdp_growth, s=28, marker=MARKERS[group], color=COLORS[group], alpha=0.55,
-                   edgecolors="white", linewidths=0.6, label=group)
+    """Figure 2: every country-year, with a simple fitted line per group."""
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for g in GROUPS:
+        part = df[df.group == g]
+        ax.scatter(part.debt, part.gdp_growth, s=14, facecolors="none" if g == "Emerging" else COLORS[g],
+                   edgecolors=COLORS[g], linewidths=0.7, alpha=0.55 if g == "Advanced" else 0.8, label=LABELS[g])
         slope, intercept = np.polyfit(part.debt, part.gdp_growth, 1)
-        slopes[group] = slope
         xs = np.linspace(part.debt.min(), part.debt.max(), 50)
-        ax.plot(xs, intercept + slope * xs, color=COLORS[group], linewidth=2.2)
-    ax.axhline(0, color=MUTED, linewidth=1)
-    note = "Trend: growth change per +10 pp of debt\n" + "\n".join(f"{g}: {slopes[g] * 10:+.2f} pp" for g in ["Advanced", "Emerging"])
-    ax.text(0.98, 0.97, note, transform=ax.transAxes, ha="right", va="top", fontsize=10, color=TEXT,
-            bbox={"boxstyle": "round,pad=0.5", "facecolor": "white", "edgecolor": GRID})
-    style(ax, "Real GDP growth (%)")
+        ax.plot(xs, intercept + slope * xs, LINES[g], color=COLORS[g], linewidth=1.8)
+    ax.axhline(0, color=MUTED, linewidth=0.8)
     ax.set_xlabel("General government gross debt (% of GDP)")
-    ax.set_title("Higher debt, lower growth?", pad=26)
-    ax.legend(frameon=True, facecolor="white", edgecolor=GRID, loc="lower right")
-    finish(fig, ax, "debt_vs_growth.png", "Each dot is one country in one year, 2000–2024. Lines: simple trend per group (no controls).")
+    ax.set_ylabel("Real GDP growth (%)")
+    clean(ax, grid_axis="both")
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False, markerscale=1.6, bbox_to_anchor=(0.5, 1.0))
+    note(fig, "Each point is one country-year, 2000–2024 (749 observations). Lines: least-squares fit per group, no controls.\n" + SOURCES)
+    fig.tight_layout(rect=(0, 0.07, 1, 0.94))
+    fig.savefig(FIGURES / "debt_vs_growth.png", dpi=200)
+    plt.close(fig)
 
 
 def effects(out):
+    """Figure 3: the debt coefficient by model and group, scaled to a 10 pp rise in debt, with 95% CIs."""
     pooled, fe = out["pooled"], out["robust"]["FE with interaction"]
     rows = []
-    for group in ["Advanced", "Emerging"]:
-        res = pooled[group]
-        lo, hi = res.conf_int().loc["debt"]
-        rows.append(("Simple model", group, res.params["debt"], lo, hi))
+    for g in GROUPS:
+        lo, hi = pooled[g].conf_int().loc["debt"]
+        rows.append(("Pooled OLS", g, pooled[g].params["debt"], lo, hi))
     lo, hi = fe.conf_int().loc["debt"]
-    rows.append(("With country and year effects", "Advanced", fe.params["debt"], lo, hi))
+    rows.append(("Country and year fixed effects", "Advanced", fe.params["debt"], lo, hi))
     combo = fe.t_test("debt + debt:emerging = 0")
     lo, hi = np.asarray(combo.conf_int()).ravel()
-    rows.append(("With country and year effects", "Emerging", float(np.asarray(combo.effect).ravel()[0]), lo, hi))
+    rows.append(("Country and year fixed effects", "Emerging", float(np.asarray(combo.effect).ravel()[0]), lo, hi))
 
-    fig, ax = plt.subplots(figsize=(9, 4.8))
-    ys = [3.2, 2.6, 1.0, 0.4]
-    for y, (model, group, est, lo, hi) in zip(ys, rows):
-        ax.plot([lo * 10, hi * 10], [y, y], color=COLORS[group], linewidth=2.5, solid_capstyle="round")
-        ax.scatter(est * 10, y, s=90, marker=MARKERS[group], color=COLORS[group], edgecolors="white", linewidths=1.5, zorder=3)
-        ax.text(hi * 10 + 0.04, y, f"{group}: {est * 10:+.2f}", va="center", color=TEXT, fontsize=10)
-    ax.axvline(0, color=MUTED, linewidth=1)
-    ax.set_yticks([2.9, 0.7], ["Simple model\n(pooled OLS)", "Country and year\nfixed effects"])
-    ax.set_ylim(-0.2, 3.8)
-    ax.set_xlim(min(r[3] for r in rows) * 10 - 0.15, max(r[4] for r in rows) * 10 + 0.45)
-    ax.grid(axis="x", color=GRID, linewidth=0.8)
-    ax.set_axisbelow(True)
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    ax.tick_params(length=0)
-    ax.set_xlabel("Change in GDP growth (percentage points) when debt is 10 pp of GDP higher")
-    ax.set_title("Where debt matters: emerging economies", pad=26)
-    finish(fig, ax, "debt_effect.png", "Estimated effect with 95% confidence interval. Lines crossing zero = no clear effect.")
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    ys = [3, 2, 0.8, -0.2]
+    for y, (model, g, est, lo, hi) in zip(ys, rows):
+        ax.plot([lo * 10, hi * 10], [y, y], LINES[g], color=COLORS[g], linewidth=1.6)
+        ax.plot(est * 10, y, "s", color=COLORS[g], markersize=6)
+        label = f"{est * 10:+.3f}   [{lo * 10:+.3f}, {hi * 10:+.3f}]".replace("-", "\u2212")
+        ax.text(1.02, y, label, transform=ax.get_yaxis_transform(), va="center", fontsize=9, color=INK, family="DejaVu Sans Mono")
+    ax.text(1.02, 3.75, "Estimate   [95% CI]", transform=ax.get_yaxis_transform(), va="center", fontsize=8.5, color=MUTED)
+    ax.axvline(0, color=MUTED, linewidth=0.8, linestyle=":")
+    ax.set_yticks(ys, [f"{m}, {g.lower()}" for m, g, *_ in rows])
+    ax.set_ylim(-0.8, 3.6)
+    ax.set_xlabel("Change in real GDP growth (pp) associated with a 10 pp higher debt-to-GDP ratio")
+    clean(ax, grid_axis="x")
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+    note(fig, "Controls: inflation and population growth. Fixed-effects estimates use standard errors clustered by country; "
+              "the emerging-economy estimate is debt + debt × emerging.\n" + SOURCES)
+    fig.tight_layout(rect=(0, 0.1, 0.8, 1))
+    fig.savefig(FIGURES / "debt_effect.png", dpi=200)
+    plt.close(fig)
 
 
 def main() -> None:
     FIGURES.mkdir(exist_ok=True)
-    out = run(pd.read_csv(PANEL))
-    data = out["data"]
-    trend(pd.read_csv(PANEL).dropna(subset=["debt"]), "debt", "debt_by_group.png", "Public debt by country group",
-          "Average general government gross debt, % of GDP", "% of GDP")
-    trend(data, "gdp_growth", "growth_by_group.png", "Real GDP growth by country group",
-          "Average annual real GDP growth, %", "%", zero_line=True, legend_loc="lower left")
-    scatter(data)
+    panel = pd.read_csv(PANEL)
+    out = run(panel)
+    trends(panel)
+    scatter(out["data"])
     effects(out)
-    print(f"Saved charts to {FIGURES}")
+    print(f"Saved figures to {FIGURES}")
 
 
 if __name__ == "__main__":
