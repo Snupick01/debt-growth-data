@@ -40,7 +40,7 @@ The final dataset is in [`data/processed/panel.csv`](data/processed/panel.csv), 
 | Simple model | −0.016*** | −0.007** | −0.020** |
 | Fixed effects | −0.013* | +0.005 (n.s.) | −0.065*** (total) |
 
-\* p < 0.10, \*\* p < 0.05, \*\*\* p < 0.01. Full tables: [`results/regressions.md`](results/regressions.md).
+\* p < 0.10, \*\* p < 0.05, \*\*\* p < 0.01. Fixed-effects row: "All" from the model with country and year effects; "Advanced" and "Emerging" from the same model with the debt × emerging interaction (emerging = debt coefficient + interaction). Full tables: [`results/regressions.md`](results/regressions.md).
 
 ![Debt vs growth scatter](figures/debt_vs_growth.png)
 
@@ -60,7 +60,7 @@ This project rebuilds the analysis of my bachelor's thesis at the Prague Univers
 ```bash
 pip install -r requirements.txt
 python run_all.py --download   # fresh data from the IMF and World Bank (or leave out --download to use the saved copy)
-pytest                         # tests on made-up data, no internet needed
+python -m pytest               # tests on made-up data, no internet needed
 ```
 
 ```

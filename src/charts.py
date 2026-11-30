@@ -87,7 +87,7 @@ def scatter(df):
     ax.set_xlabel("General government gross debt (% of GDP)")
     ax.set_title("Higher debt, lower growth?", pad=26)
     ax.legend(frameon=True, facecolor="white", edgecolor=GRID, loc="lower right")
-    finish(fig, ax, "debt_vs_growth.png", "Each dot is one country in one year, 2000–2024. Lines: simple trend per group.")
+    finish(fig, ax, "debt_vs_growth.png", "Each dot is one country in one year, 2000–2024. Lines: simple trend per group (no controls).")
 
 
 def effects(out):
