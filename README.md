@@ -77,4 +77,7 @@ The research question, country sample, variables and models come from my thesis.
 
 ## Data and license
 
-Data © World Bank (CC BY 4.0) and © IMF (World Economic Outlook, used with attribution). Code: MIT.
+- **Source: International Monetary Fund, World Economic Outlook database (October 2026), https://www.imf.org/external/datamapper/GGXWDG_NGDP** (general government gross debt), downloaded through the IMF's public DataMapper API.
+- **Source: World Bank, World Development Indicators, https://databank.worldbank.org/source/world-development-indicators** (real GDP growth, CPI inflation, population growth), licensed CC BY 4.0.
+- The raw files in `data/raw/` are unchanged extracts. Averages, regressions and charts are my own calculations from them; the IMF and the World Bank are not responsible for them.
+- Code: MIT license.
