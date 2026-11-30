@@ -1,0 +1,5 @@
+,gdp_growth,debt,inflation,population_growth
+gdp_growth,1.0,-0.254,0.192,0.17
+debt,-0.254,1.0,-0.198,-0.305
+inflation,0.192,-0.198,1.0,-0.02
+population_growth,0.17,-0.305,-0.02,1.0

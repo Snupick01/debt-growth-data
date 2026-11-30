@@ -1,0 +1,13 @@
+group,variable,mean,std,min,max,n
+All countries,gdp_growth,2.65,3.06,-10.94,13.42,749
+All countries,debt,63.75,35.03,3.9,228.8,749
+All countries,inflation,3.28,3.38,-1.54,45.67,749
+All countries,population_growth,0.75,0.67,-1.85,2.98,749
+Advanced,gdp_growth,1.63,2.45,-10.94,8.93,374
+Advanced,debt,78.64,40.87,9.6,228.8,374
+Advanced,inflation,2.01,1.73,-1.35,10.0,374
+Advanced,population_growth,0.62,0.53,-1.85,2.98,374
+Emerging,gdp_growth,3.66,3.26,-10.93,13.42,375
+Emerging,debt,48.9,18.6,3.9,96.0,375
+Emerging,inflation,4.55,4.08,-1.54,45.67,375
+Emerging,population_growth,0.88,0.77,-1.83,2.42,375

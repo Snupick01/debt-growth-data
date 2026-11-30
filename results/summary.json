@@ -1,0 +1,39 @@
+{
+  "observations": 749,
+  "correlation_debt_growth": -0.254,
+  "pooled_debt": {
+    "All countries": {
+      "coef": -0.0164,
+      "p": 0.0
+    },
+    "Advanced": {
+      "coef": -0.0071,
+      "p": 0.038
+    },
+    "Emerging": {
+      "coef": -0.0196,
+      "p": 0.0305
+    }
+  },
+  "pooled_interaction": {
+    "coef": -0.0124,
+    "p": 0.159
+  },
+  "fe_debt": {
+    "coef": -0.0128,
+    "p": 0.0844
+  },
+  "fe_lagged_debt": {
+    "coef": 0.007,
+    "p": 0.3083
+  },
+  "fe_interaction_debt": {
+    "coef": 0.0053,
+    "p": 0.3421
+  },
+  "fe_interaction_term": {
+    "coef": -0.0705,
+    "p": 0.0
+  },
+  "fe_emerging_total": -0.0652
+}
