@@ -75,7 +75,7 @@ docs/power-bi.md     how the Power BI dashboard is built from the same table
 
 ## How it was built
 
-The research question, country sample, variables and models come from my thesis. For this repository I used **Claude Code** as a coding agent to turn the analysis into a reproducible pipeline: it wrote most of the Python, and the results were checked against the tables in my thesis. GitHub Actions runs the tests and the whole analysis on every change.
+The research question, country sample, variables and models come from my thesis. For this repository I used an AI coding agent to turn the analysis into a reproducible pipeline: it wrote most of the Python, and I checked the results against the tables in my thesis. GitHub Actions runs the tests and the whole analysis on every change.
 
 ## Data and license
 
